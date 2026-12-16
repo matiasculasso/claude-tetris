@@ -71,6 +71,11 @@ jobs:
             otra persona pueda usar para programar la solución. No inventes archivos ni
             funciones. Si falta información, indícalo en informacion_faltante.
 
+            Lo que escribas se publica como comentario en el issue: usa Markdown de GitHub
+            en los textos para que se vea bien (`código` para archivos, funciones y valores,
+            bloques de código para fragmentos). No añadas títulos ni empieces los elementos
+            de las listas con viñetas o números: el workflow ya los pone.
+
             Elige solo los labels que apliquen:
             - bug: algo no funciona o no se ve como debería.
             - enhancement: funcionalidad nueva o mejora.
