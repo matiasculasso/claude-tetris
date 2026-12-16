@@ -161,7 +161,7 @@ function applyTheme(theme, persist) {
   if (persist) {
     try { localStorage.setItem('theme', theme); } catch (e) {}
   }
-  themeBtn.textContent = light ? '🌙' : '☀️';
+  themeBtn.textContent = light ? 'dark' : 'light';
   themeBtn.setAttribute('aria-pressed', String(light));
   themeBtn.setAttribute('aria-label', light ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro');
   gridColor = getComputedStyle(document.documentElement).getPropertyValue('--grid').trim() || gridColor;
