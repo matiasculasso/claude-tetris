@@ -1,7 +1,5 @@
 /* ---- Selector de skin ---- */
 #skin-select {
-  position: relative;
-  z-index: 1; /* usable también con el overlay de pausa o game over */
   width: 100%;
   padding: 6px 8px;
   border: 1px solid var(--border);
