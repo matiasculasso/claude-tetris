@@ -41,7 +41,8 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Vista previa** de la siguiente pieza.
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
-- **Pausa** y **Game Over** con opción de reinicio.
+- **Menú de pausa** con reanudar, reiniciar, lista de controles y selector de nivel inicial (1–10).
+- **Game Over** con opción de reinicio.
 - **Skins visuales** (Retro, Neon, Pastel y Pixel art) seleccionables desde el panel lateral, sin recargar; la elección se recuerda en `localStorage` y es compatible con el tema claro/oscuro.
 
 ---
@@ -85,7 +86,16 @@ Después abre `http://localhost:8000` en el navegador.
 | `↑` o `X` | Rotar la pieza en sentido horario |
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
-| `P`       | Pausar / reanudar                 |
+| `P` o `Esc` | Abrir / cerrar el menú de pausa |
+
+### Menú de pausa
+
+Mientras está abierto, las teclas de juego no hacen nada. Opciones:
+
+- **Reanudar**: vuelve a la partida.
+- **Reiniciar**: empieza una partida nueva sin recargar la página.
+- **Ver controles**: muestra la lista de teclas.
+- **Nivel inicial** (1–10): se aplica a partir de la siguiente partida (no se conserva al recargar).
 
 ---
 
@@ -99,7 +109,7 @@ Define la estructura visual:
 
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza, selector de skin y la lista de controles.
-- Un overlay para los estados **PAUSA** y **GAME OVER**.
+- Un overlay para **GAME OVER** y otro para el menú de **PAUSA**.
 
 ### 2. `style.css`
 
@@ -116,7 +126,7 @@ Contiene toda la lógica del juego. A grandes rasgos:
 - **Game loop** (`loop`): basado en `requestAnimationFrame`, acumula el tiempo transcurrido y baja la pieza una fila cuando se supera `dropInterval`.
 - **Limpieza de líneas** (`clearLines`): recorre el tablero de abajo hacia arriba; cada fila completa se elimina y se inserta una vacía en la cima.
 - **Puntuación**: usa la tabla clásica `[0, 100, 300, 500, 800]` multiplicada por el nivel actual; el hard drop suma 2 puntos por celda recorrida y el soft drop 1 punto por fila.
-- **Nivel y velocidad**: el nivel sube cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
+- **Nivel y velocidad**: la partida empieza en el nivel inicial elegido y sube uno cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
 - **Ghost piece** (`ghostY`): proyecta la posición final de la pieza actual hacia abajo y la dibuja con `globalAlpha = 0.2`.
 
 ### 4. `skins.js` y `skins.css`
@@ -131,6 +141,10 @@ Cada skin de `SKINS` define su paleta (`colors`, índices 1–7) y su función `
 | Pixel art | Textura de píxeles con bisel sobre cada bloque            |
 
 La skin activa se marca con `data-skin` en `<html>`, que `skins.css` usa para el fondo y la rejilla de Neon.
+
+### 5. `pause.js` y `pause.css`
+
+Lógica y estilos del menú de pausa. `pause.js` se carga antes que `game.js` y guarda la preferencia de nivel inicial (`startLevel`).
 
 ### Flujo del juego
 
@@ -174,7 +188,9 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── style.css       # Estilos del juego (temas claro y oscuro)
 ├── skins.css       # Estilos del selector y de las skins
 ├── skins.js        # Definición de las skins y su selector
-├── game.js         # Toda la lógica del Tetris (~300 líneas)
+├── game.js         # Lógica del Tetris
+├── pause.js        # Menú de pausa
+├── pause.css       # Estilos del menú de pausa
 └── README.md
 ```
 
@@ -191,7 +207,8 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
 | `COLORS`       | Paleta de la skin Retro por tipo de pieza | 7 colores             |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
-| `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
+| `startLevel`   | Nivel inicial (en `pause.js`)            | `1`                   |
+| `speedForLevel` | Fórmula de la velocidad de caída en ms (`1000` en nivel 1) | `max(100, 1000 − (level − 1) × 90)` |
 
 Para añadir una skin, agrega una entrada a `SKINS` en `skins.js` (con `colors` y `draw`) y su `<option>` en `index.html`. Al añadir una pieza, agrega también su color a la lista `colors` de cada skin.
 
