@@ -42,6 +42,8 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Pantalla de inicio** con los récords y el botón **Jugar**.
+- **Récords locales** (en `localStorage`): top 5 con nombre del jugador, mejor combo (piezas consecutivas que limpian líneas) y máximo de líneas en una partida. Si la puntuación entra en el top, se resalta y se pide el nombre (si no se guarda, queda como «Anónimo»). Se pueden borrar con **Resetear récords**, previa confirmación.
 
 ---
 
@@ -86,11 +88,13 @@ Después abre `http://localhost:8000` en el navegador.
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
 
+En la pantalla de inicio las teclas del juego no hacen nada: se empieza con el botón **Jugar**.
+
 ---
 
 ## Cómo funciona
 
-El juego se compone de tres archivos que cooperan:
+El juego se compone de estos archivos, que cooperan:
 
 ### 1. `index.html`
 
@@ -99,6 +103,7 @@ Define la estructura visual:
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
 - Un overlay para los estados **PAUSA** y **GAME OVER**.
+- La pantalla de inicio (`#start-screen`).
 
 ### 2. `style.css`
 
@@ -118,6 +123,10 @@ Contiene toda la lógica del juego. A grandes rasgos:
 - **Nivel y velocidad**: el nivel sube cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
 - **Ghost piece** (`ghostY`): proyecta la posición final de la pieza actual hacia abajo y la dibuja con `globalAlpha = 0.2`.
 
+### 4. `records.js` y `records.css`
+
+Gestionan la pantalla de inicio y los récords: se guardan bajo la clave `tetris-records` de `localStorage`. `records.js` se carga antes que `game.js`, que lo avisa al empezar partida, al fijar cada pieza y al terminar.
+
 ### Flujo del juego
 
 ```
@@ -126,6 +135,7 @@ init()
   ├─ next = randomPiece()
   ├─ spawn()                        → mueve next a current y genera nueva next
   └─ requestAnimationFrame(loop)
+showStartScreen()                   → detiene el bucle hasta pulsar Jugar
         ↓
    loop(timestamp)
      ├─ acumula dt
@@ -159,6 +169,8 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (dark theme)
 ├── game.js         # Toda la lógica del Tetris (~300 líneas)
+├── records.js      # Pantalla de inicio y récords locales
+├── records.css     # Estilos de la pantalla de inicio y los récords
 └── README.md
 ```
 

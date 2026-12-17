@@ -1,0 +1,134 @@
+/* ---- Récords: pantalla de inicio y game over ---- */
+#start-screen {
+  z-index: 1;
+}
+
+.start-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--accent);
+}
+
+.records,
+#record-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+#record-form {
+  flex-direction: row;
+}
+
+.records[hidden],
+.records [hidden],
+#record-form[hidden] {
+  display: none;
+}
+
+#record-badge {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+#record-name {
+  width: 160px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--board-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  user-select: text;
+}
+
+.records-list {
+  list-style: none;
+  width: 260px;
+  font-size: 13px;
+}
+
+.records-list li {
+  display: flex;
+  gap: 8px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.records-list .records-highlight {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.records-pos {
+  width: 18px;
+}
+
+.records-name {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.records-score {
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.records-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.records-reset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.records-btn {
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--board-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.records-btn:hover {
+  border-color: var(--accent);
+}
+
+.records-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+#play-btn {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: none;
+  border-radius: 6px;
+  padding: 10px 40px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+#play-btn:hover {
+  background: var(--accent-hover);
+}
