@@ -1,0 +1,32 @@
+/* ---- Selector de skin ---- */
+#skin-select {
+  position: relative;
+  z-index: 1; /* usable también con el overlay de pausa o game over */
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--board-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#skin-select:hover {
+  border-color: var(--accent);
+}
+
+/* ---- Neon: tablero y vista previa negros en ambos temas ---- */
+:root[data-skin="neon"] {
+  --grid: #16162a;
+}
+
+:root[data-skin="neon"][data-theme="dark"] {
+  --bg: #000000;
+}
+
+:root[data-skin="neon"] #board,
+:root[data-skin="neon"] #next-canvas {
+  background: #000000;
+}
