@@ -15,6 +15,8 @@
     })();
   </script>
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="skins.css" />
+  <link rel="stylesheet" href="pause.css" />
   <link rel="stylesheet" href="records.css" />
 </head>
 <body>
@@ -46,6 +48,16 @@
           <canvas id="next-canvas" width="120" height="120"></canvas>
         </div>
 
+        <div class="panel-section">
+          <span class="label">SKIN</span>
+          <select id="skin-select" aria-label="Skin">
+            <option value="retro">Retro</option>
+            <option value="neon">Neon</option>
+            <option value="pastel">Pastel</option>
+            <option value="pixel">Pixel art</option>
+          </select>
+        </div>
+
         <div class="panel-section controls">
           <span class="label">CONTROLS</span>
           <ul>
@@ -53,7 +65,7 @@
             <li><kbd>↑</kbd> rotar</li>
             <li><kbd>↓</kbd> bajar</li>
             <li><kbd>Space</kbd> caída</li>
-            <li><kbd>P</kbd> pausa</li>
+            <li><kbd>P</kbd><kbd>Esc</kbd> pausa</li>
           </ul>
         </div>
       </aside>
@@ -75,6 +87,26 @@
       </div>
     </div>
 
+    <div id="pause-menu" class="overlay hidden" role="dialog" aria-labelledby="pause-title">
+      <div class="overlay-box">
+        <p id="pause-title">PAUSA</p>
+        <button id="resume-btn" class="pause-btn primary" type="button">Reanudar</button>
+        <button id="pause-restart-btn" class="pause-btn" type="button">Reiniciar</button>
+        <button id="pause-controls-btn" class="pause-btn" type="button" aria-expanded="false" aria-controls="pause-controls">Ver controles</button>
+        <ul id="pause-controls" class="pause-controls hidden">
+          <li><kbd>←</kbd> <kbd>→</kbd> mover</li>
+          <li><kbd>↑</kbd> <kbd>X</kbd> rotar</li>
+          <li><kbd>↓</kbd> bajar</li>
+          <li><kbd>Space</kbd> caída</li>
+          <li><kbd>P</kbd> <kbd>Esc</kbd> pausa / reanudar</li>
+        </ul>
+        <label class="pause-level">Nivel inicial
+          <select id="start-level" autocomplete="off"></select>
+        </label>
+        <p class="pause-hint">Se aplica en la siguiente partida</p>
+      </div>
+    </div>
+
     <div id="start-screen" class="overlay">
       <div class="overlay-box">
         <p class="start-title">RÉCORDS</p>
@@ -85,6 +117,8 @@
   </div>
   </div>
 
+  <script src="skins.js"></script>
+  <script src="pause.js"></script>
   <script src="records.js"></script>
   <script src="game.js"></script>
 </body>

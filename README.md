@@ -41,7 +41,9 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Vista previa** de la siguiente pieza.
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
-- **Pausa** y **Game Over** con opción de reinicio.
+- **Menú de pausa** con reanudar, reiniciar, lista de controles y selector de nivel inicial (1–10).
+- **Game Over** con opción de reinicio.
+- **Skins visuales** (Retro, Neon, Pastel y Pixel art) seleccionables desde el panel lateral, sin recargar; la elección se recuerda en `localStorage` y es compatible con el tema claro/oscuro.
 - **Pantalla de inicio** con los récords y el botón **Jugar**.
 - **Récords locales** (en `localStorage`): top 5 con nombre del jugador, mejor combo (piezas consecutivas que limpian líneas) y máximo de líneas en una partida. Si la puntuación entra en el top, se resalta y se pide el nombre (si no se guarda, queda como «Anónimo»). Se pueden borrar con **Resetear récords**, previa confirmación.
 
@@ -86,7 +88,16 @@ Después abre `http://localhost:8000` en el navegador.
 | `↑` o `X` | Rotar la pieza en sentido horario |
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
-| `P`       | Pausar / reanudar                 |
+| `P` o `Esc` | Abrir / cerrar el menú de pausa |
+
+### Menú de pausa
+
+Mientras está abierto, las teclas de juego no hacen nada. Opciones:
+
+- **Reanudar**: vuelve a la partida.
+- **Reiniciar**: empieza una partida nueva sin recargar la página.
+- **Ver controles**: muestra la lista de teclas.
+- **Nivel inicial** (1–10): se aplica a partir de la siguiente partida (no se conserva al recargar).
 
 En la pantalla de inicio las teclas del juego no hacen nada: se empieza con el botón **Jugar**.
 
@@ -101,8 +112,8 @@ El juego se compone de estos archivos, que cooperan:
 Define la estructura visual:
 
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
-- Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
-- Un overlay para los estados **PAUSA** y **GAME OVER**.
+- Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza, selector de skin y la lista de controles.
+- Un overlay para **GAME OVER** y otro para el menú de **PAUSA**.
 - La pantalla de inicio (`#start-screen`).
 
 ### 2. `style.css`
@@ -120,10 +131,27 @@ Contiene toda la lógica del juego. A grandes rasgos:
 - **Game loop** (`loop`): basado en `requestAnimationFrame`, acumula el tiempo transcurrido y baja la pieza una fila cuando se supera `dropInterval`.
 - **Limpieza de líneas** (`clearLines`): recorre el tablero de abajo hacia arriba; cada fila completa se elimina y se inserta una vacía en la cima.
 - **Puntuación**: usa la tabla clásica `[0, 100, 300, 500, 800]` multiplicada por el nivel actual; el hard drop suma 2 puntos por celda recorrida y el soft drop 1 punto por fila.
-- **Nivel y velocidad**: el nivel sube cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
+- **Nivel y velocidad**: la partida empieza en el nivel inicial elegido y sube uno cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
 - **Ghost piece** (`ghostY`): proyecta la posición final de la pieza actual hacia abajo y la dibuja con `globalAlpha = 0.2`.
 
-### 4. `records.js` y `records.css`
+### 4. `skins.js` y `skins.css`
+
+Cada skin de `SKINS` define su paleta (`colors`, índices 1–7) y su función `draw`; `drawBlock` delega en la skin activa, tanto en el tablero como en la vista previa:
+
+| Skin      | Aspecto                                                   |
+| --------- | --------------------------------------------------------- |
+| Retro     | Bloques cuadrados de color plano (por defecto)            |
+| Neon      | Tablero negro y bloques con resplandor (`shadowBlur`)     |
+| Pastel    | Colores suaves y esquinas redondeadas                     |
+| Pixel art | Textura de píxeles con bisel sobre cada bloque            |
+
+La skin activa se marca con `data-skin` en `<html>`, que `skins.css` usa para el fondo y la rejilla de Neon.
+
+### 5. `pause.js` y `pause.css`
+
+Lógica y estilos del menú de pausa. `pause.js` se carga antes que `game.js` y guarda la preferencia de nivel inicial (`startLevel`).
+
+### 6. `records.js` y `records.css`
 
 Gestionan la pantalla de inicio y los récords: se guardan bajo la clave `tetris-records` de `localStorage`. `records.js` se carga antes que `game.js`, que lo avisa al empezar partida, al fijar cada pieza y al terminar.
 
@@ -167,8 +195,12 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ```
 03-tetris/
 ├── index.html      # Estructura del DOM y canvas
-├── style.css       # Estilos del juego (dark theme)
-├── game.js         # Toda la lógica del Tetris (~300 líneas)
+├── style.css       # Estilos del juego (temas claro y oscuro)
+├── skins.css       # Estilos del selector y de las skins
+├── skins.js        # Definición de las skins y su selector
+├── game.js         # Lógica del Tetris
+├── pause.js        # Menú de pausa
+├── pause.css       # Estilos del menú de pausa
 ├── records.js      # Pantalla de inicio y récords locales
 ├── records.css     # Estilos de la pantalla de inicio y los récords
 └── README.md
@@ -185,9 +217,12 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 7 colores             |
+| `COLORS`       | Paleta de la skin Retro por tipo de pieza | 7 colores             |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
-| `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
+| `startLevel`   | Nivel inicial (en `pause.js`)            | `1`                   |
+| `speedForLevel` | Fórmula de la velocidad de caída en ms (`1000` en nivel 1) | `max(100, 1000 − (level − 1) × 90)` |
+
+Para añadir una skin, agrega una entrada a `SKINS` en `skins.js` (con `colors` y `draw`) y su `<option>` en `index.html`. Al añadir una pieza, agrega también su color a la lista `colors` de cada skin.
 
 > Si cambias `COLS`, `ROWS` o `BLOCK`, recuerda ajustar también `width` y `height` del `<canvas id="board">` en `index.html` para que coincida (`COLS × BLOCK` × `ROWS × BLOCK`).
 
