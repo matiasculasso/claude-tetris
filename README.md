@@ -44,6 +44,8 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Menú de pausa** con reanudar, reiniciar, lista de controles y selector de nivel inicial (1–10).
 - **Game Over** con opción de reinicio.
 - **Skins visuales** (Retro, Neon, Pastel y Pixel art) seleccionables desde el panel lateral, sin recargar; la elección se recuerda en `localStorage` y es compatible con el tema claro/oscuro.
+- **Pantalla de inicio** con los récords y el botón **Jugar**.
+- **Récords locales** (en `localStorage`): top 5 con nombre del jugador, mejor combo (piezas consecutivas que limpian líneas) y máximo de líneas en una partida. Si la puntuación entra en el top, se resalta y se pide el nombre (si no se guarda, queda como «Anónimo»). Se pueden borrar con **Resetear récords**, previa confirmación.
 
 ---
 
@@ -97,11 +99,13 @@ Mientras está abierto, las teclas de juego no hacen nada. Opciones:
 - **Ver controles**: muestra la lista de teclas.
 - **Nivel inicial** (1–10): se aplica a partir de la siguiente partida (no se conserva al recargar).
 
+En la pantalla de inicio las teclas del juego no hacen nada: se empieza con el botón **Jugar**.
+
 ---
 
 ## Cómo funciona
 
-El juego se compone de estos archivos que cooperan:
+El juego se compone de estos archivos, que cooperan:
 
 ### 1. `index.html`
 
@@ -110,6 +114,7 @@ Define la estructura visual:
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza, selector de skin y la lista de controles.
 - Un overlay para **GAME OVER** y otro para el menú de **PAUSA**.
+- La pantalla de inicio (`#start-screen`).
 
 ### 2. `style.css`
 
@@ -146,6 +151,10 @@ La skin activa se marca con `data-skin` en `<html>`, que `skins.css` usa para el
 
 Lógica y estilos del menú de pausa. `pause.js` se carga antes que `game.js` y guarda la preferencia de nivel inicial (`startLevel`).
 
+### 6. `records.js` y `records.css`
+
+Gestionan la pantalla de inicio y los récords: se guardan bajo la clave `tetris-records` de `localStorage`. `records.js` se carga antes que `game.js`, que lo avisa al empezar partida, al fijar cada pieza y al terminar.
+
 ### Flujo del juego
 
 ```
@@ -154,6 +163,7 @@ init()
   ├─ next = randomPiece()
   ├─ spawn()                        → mueve next a current y genera nueva next
   └─ requestAnimationFrame(loop)
+showStartScreen()                   → detiene el bucle hasta pulsar Jugar
         ↓
    loop(timestamp)
      ├─ acumula dt
@@ -191,6 +201,8 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── game.js         # Lógica del Tetris
 ├── pause.js        # Menú de pausa
 ├── pause.css       # Estilos del menú de pausa
+├── records.js      # Pantalla de inicio y récords locales
+├── records.css     # Estilos de la pantalla de inicio y los récords
 └── README.md
 ```
 

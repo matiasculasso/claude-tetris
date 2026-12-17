@@ -109,6 +109,7 @@ function clearLines() {
       r++;
     }
   }
+  registerCombo(cleared);
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
@@ -248,6 +249,7 @@ function endGame() {
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
+  recordsGameOver(score);
 }
 
 function togglePause() {
@@ -276,10 +278,11 @@ function loop(ts) {
     }
   }
   draw();
-  animId = requestAnimationFrame(loop);
+  if (!gameOver) animId = requestAnimationFrame(loop);
 }
 
 function init() {
+  recordsNewGame();
   board = createBoard();
   score = 0;
   lines = 0;
@@ -336,3 +339,4 @@ themeBtn.addEventListener('click', () => {
 
 applyTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', false);
 init();
+showStartScreen();
